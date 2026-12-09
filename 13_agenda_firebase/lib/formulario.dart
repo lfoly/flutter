@@ -22,16 +22,20 @@ class _FormularioState extends State<Formulario> {
   @override
   void initState() {
     super.initState();
-    id = widget.contatoSelecionado!['id'].toString();
-    nomeCtrl.text = widget.contatoSelecionado!['nome'].toString();
-    emailCtrl.text = widget.contatoSelecionado!['email'].toString();
-    telefoneCtrl.text = widget.contatoSelecionado!['telefone'].toString();
+    if (widget.contatoSelecionado != null) {
+      id = widget.contatoSelecionado!['id'];
+      nomeCtrl.text = widget.contatoSelecionado!['nome'];
+      emailCtrl.text = widget.contatoSelecionado!['email'];
+      telefoneCtrl.text = widget.contatoSelecionado!['telefone'];
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Dados do Contato")),
+      appBar: AppBar(
+        title: Text(id == null ? "Novo Contato" : "Editar Contato"),
+      ),
       body: Container(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -50,27 +54,22 @@ class _FormularioState extends State<Formulario> {
               decoration: const InputDecoration(labelText: "Telefone"),
             ),
             ElevatedButton(
-              onPressed: () {
-                Database db = Database();
-                if (widget.contatoSelecionado!['id'] == null) {
-                  db.incluir(
-                    Contato(
-                      nome: nomeCtrl.text,
-                      email: emailCtrl.text,
-                      telefone: telefoneCtrl.text,
-                    ),
-                  );
+              onPressed: () async {
+                Contato c = Contato(
+                  nome: nomeCtrl.text,
+                  email: emailCtrl.text,
+                  telefone: telefoneCtrl.text,
+                );
+
+                if (id == null) {
+                  await db.incluir(c);
                 } else {
-                  db.editar(
-                    id!,
-                    Contato(
-                      nome: nomeCtrl.text,
-                      email: emailCtrl.text,
-                      telefone: telefoneCtrl.text,
-                    ),
-                  );
+                  await db.editar(id!, c);
                 }
-                Navigator.pop(context);
+
+                if (context.mounted) {
+                  Navigator.pop(context);
+                }
               },
               child: Text("Gravar"),
             ),

@@ -13,7 +13,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
   late Database db;
   List docs = [];
 
-  atualizarLista() {
+  void atualizarLista() {
     db = Database();
     db.inicializar();
     db.listar().then(
@@ -31,16 +31,14 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     atualizarLista();
   }
 
-  void _abrirFormulario(Map contatoSelec) {
+  void _abrirFormulario([Map? contatoSelec]) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => Formulario(contatoSelecionado: contatoSelec),
       ),
     ).then((_) {
-      setState(() {
-        atualizarLista();
-      });
+      atualizarLista();
     });
   }
 
@@ -79,12 +77,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Map<String, String> mapNulo() => {
-            "nome": "",
-            "email": "",
-            "telefone": "",
-          };
-          _abrirFormulario(mapNulo());
+          _abrirFormulario();
         },
         tooltip: 'Novo Contato',
         child: const Icon(Icons.add),
