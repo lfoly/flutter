@@ -69,11 +69,15 @@ class ConsultaCidades extends StatelessWidget {
     );
   }
 
-  // Navega para a tela de listagem de cidades
+  // Monta a lista com os documentos da consulta e abre a tela de listagem.
   void listarCidades(
     BuildContext context,
-    List<Map<String, dynamic>> cidades,
-  ) async {
+    QuerySnapshot<Map<String, dynamic>> snapshot,
+  ) {
+    final cidades = snapshot.docs
+        .map((doc) => {"id": doc.id, ...doc.data()})
+        .toList();
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -83,62 +87,60 @@ class ConsultaCidades extends StatelessWidget {
   }
 
   // Método para obter todas as cidades
-  Future obterTodas(BuildContext context) async {
-    var snapshot = await firestore.collection('cidades').get();
-    List<Map<String, dynamic>> cidades = snapshot.docs
-        .map((doc) => {"id": doc.id, ...doc.data()})
-        .toList();
-    listarCidades(context, cidades);
+  Future<void> obterTodas(BuildContext context) async {
+    final snapshot = await firestore.collection('cidades').get();
+
+    if (!context.mounted) return;
+    listarCidades(context, snapshot);
   }
 
   // Método para filtrar cidades por país
-  void filtrarPorPais(BuildContext context, String pais) async {
-    var snapshot = await firestore
+  Future<void> filtrarPorPais(BuildContext context, String pais) async {
+    final snapshot = await firestore
         .collection('cidades')
         .where('pais', isEqualTo: pais)
         .get();
-    List<Map<String, dynamic>> cidades = snapshot.docs
-        .map((doc) => {"id": doc.id, ...doc.data()})
-        .toList();
-    listarCidades(context, cidades);
+
+    if (!context.mounted) return;
+    listarCidades(context, snapshot);
   }
 
   // Método para ordenar cidades por população e limitar os resultados
-  void ordenarElimitar(BuildContext context) async {
-    var snapshot = await firestore
+  Future<void> ordenarElimitar(BuildContext context) async {
+    final snapshot = await firestore
         .collection('cidades')
         .orderBy('populacao', descending: true)
         .limit(3)
         .get();
-    List<Map<String, dynamic>> cidades = snapshot.docs
-        .map((doc) => {"id": doc.id, ...doc.data()})
-        .toList();
-    listarCidades(context, cidades);
+
+    if (!context.mounted) return;
+    listarCidades(context, snapshot);
   }
 
   // Método para combinar filtros (array e capital)
-  void filtrarPorBairroEcapital(BuildContext context, String bairro) async {
-    var snapshot = await firestore
+  Future<void> filtrarPorBairroEcapital(
+    BuildContext context,
+    String bairro,
+  ) async {
+    final snapshot = await firestore
         .collection('cidades')
         .where('bairros', arrayContains: bairro)
         .where('capital', isEqualTo: true)
         .get();
-    List<Map<String, dynamic>> cidades = snapshot.docs
-        .map((doc) => {"id": doc.id, ...doc.data()})
-        .toList();
-    listarCidades(context, cidades);
+
+    if (!context.mounted) return;
+    listarCidades(context, snapshot);
   }
 
   // Método para filtrar subcoleções - Usei de exemplo em outra aula
-  /*void filtrarPets(BuildContext context) async {
-    var snapshot = await firestore
+  /*Future<void> filtrarPets(BuildContext context) async {
+    final snapshot = await firestore
         .collection('contatos')
         .doc("CAbVqe1glw4PCBDxn98t")
         .collection("pets")
         .get();
-    List<Map<String, dynamic>> cidades = snapshot.docs
-        .map((doc) => {"id": doc.id, ...doc.data()})
-        .toList();
-    listarCidades(context, cidades);
+
+    if (!context.mounted) return;
+    listarCidades(context, snapshot);
   }*/
 }
